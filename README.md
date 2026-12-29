@@ -3,7 +3,7 @@
 Working notes for fixes offered to [cantoo-scribe/pdf-lib](https://github.com/cantoo-scribe/pdf-lib).
 This branch holds notes only and is never merged. **Read this first in every session, and update it at the end.**
 
-Last updated: 29 December 2026, against upstream `108edb5`.
+Last updated: 29 December 2026. Branches are based on upstream `a4d9d1c`.
 
 ## Why we do this
 
