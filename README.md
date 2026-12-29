@@ -17,8 +17,7 @@ how easy they are.
 - Base the branch on upstream `master`, not on the fork's `master`, which lags behind.
 - Read `docs/CONTRIBUTING.md` and `docs/MAINTAINERSHIP.md#pull-requests`. Fill in every section of the template, one
   topic per pull request. Tick only what was really done.
-- Pull requests upstream can only be opened from the `shlomsh` account itself. Prepare a pre-filled link, as in
-  `OPEN-PR.md`; the tools that push to the fork get a 403 there.
+- Pull requests upstream can only be opened from the `shlomsh` account itself. Prepare a pre-filled link; the tools that push to the fork get a 403 there.
 - Pick the right kind of test: small in-memory unit tests, and an existing integration test in `apps/` (Node, Deno,
   web and React Native have their own copies) for what has to be seen. Do not slow the test suite down.
 - Explain the real case in PDkef that led to the fix. Write warmly and briefly: "Bonjour François, ... Merci beaucoup".
@@ -37,12 +36,10 @@ issue first, nor the personal note in 211.
 | 187 | Encrypt every string outside object streams | Fixed in `bb1a48d`, for 2.12.0 |
 | 188 | Keep `/Info`, `/ID` and valid strings when unlocking | Fixed in `c2b3270`, for 2.12.0 |
 | 211 | Open PDFs whose catalog has no `/Type` | Fixed in `ba2b69e`, for 2.12.0 |
+| 212 | `copyPages` brings hidden pages along, branch `copy-pages-without-hidden-pages`, text in `PR-copy-pages.md`. PDkef replaces `copyPages` with `src/editor/adapters/pdf/keptPages.ts` because of this (PDK-258) | Open |
 
 ## Ready to send
 
-1. **`copyPages` brings hidden pages along**, branch `copy-pages-without-hidden-pages`. The most valuable one.
-   The pull request text is in `PR-copy-pages.md`.
-   PDkef replaces `copyPages` with `src/editor/adapters/pdf/keptPages.ts` because of this (PDK-258).
 2. **An incomplete header or `startxref`**, branch `header-startxref`. Removes `src/lib/pdf/pdfRepairs.ts`.
 
 ## Next, by the PDkef code they remove
