@@ -17,6 +17,8 @@ how easy they are.
 - Base the branch on upstream `master`, not on the fork's `master`, which lags behind.
 - Read `docs/CONTRIBUTING.md` and `docs/MAINTAINERSHIP.md#pull-requests`. Fill in every section of the template, one
   topic per pull request. Tick only what was really done.
+- Pull requests upstream can only be opened from the `shlomsh` account itself. Prepare a pre-filled link, as in
+  `OPEN-PR.md`; the tools that push to the fork get a 403 there.
 - Pick the right kind of test: small in-memory unit tests, and an existing integration test in `apps/` (Node, Deno,
   web and React Native have their own copies) for what has to be seen. Do not slow the test suite down.
 - Explain the real case in PDkef that led to the fix. Write warmly and briefly: "Bonjour François, ... Merci beaucoup".
