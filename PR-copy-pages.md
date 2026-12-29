@@ -33,7 +33,7 @@ Without the new argument, `PDFObjectCopier` works as before.
 - Five small unit tests, built in memory. They fail without the change, and the time the suite takes is the same.
 - Integration test 7 now copies two linked pages, in its Node, Deno, web and React Native versions.
 - I ran all the integration tests in Node, Deno and Chromium. I did not run React Native.
-- I compared results before and after on 86 PDFs, including real government forms. Every file that worked before still works.
+- I compared 86 PDFs before and after, including real government forms. 21 of them brought hidden pages along, and now none do. Every file that worked before still works.
 - The links behave as described in pdf.js and MuPDF.
 
 ## New Dependencies?
