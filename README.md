@@ -41,6 +41,8 @@ issue first, nor the personal note in 211.
 ## Ready to send
 
 2. **An incomplete header or `startxref`**, branch `header-startxref`. Removes `src/lib/pdf/pdfRepairs.ts`.
+   Tested at `fb52a76`. Waits until 212 is merged or closed, because both add a line at the same place in `CHANGELOG.md`.
+   Then update the branch to upstream `master` and test again. The draft text is in `PR-header-startxref.md`.
 
 ## Next, by the PDkef code they remove
 
