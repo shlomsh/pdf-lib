@@ -398,10 +398,7 @@ class PDFParser extends PDFObjectParser {
   private parseHeader(): PDFHeader {
     while (!this.bytes.done()) {
       if (this.matchKeyword(Keywords.header)) {
-        const major = this.parseRawInt();
-        this.bytes.assertNext(CharCodes.Period);
-        const minor = this.parseRawInt();
-        const header = PDFHeader.forVersion(major, minor);
+        const header = this.parseHeaderVersion();
         this.skipBinaryHeaderComment();
         return header;
       }
@@ -409,6 +406,19 @@ class PDFParser extends PDFObjectParser {
     }
 
     throw new MissingPDFHeaderError(this.bytes.position());
+  }
+
+  /** A missing version is read as 1.7, and a lone major as 1.7 or x.0. */
+  private parseHeaderVersion(): PDFHeader {
+    const major = this.maybeParseRawInt() ?? 1;
+    const hasMinor = this.bytes.peek() === CharCodes.Period;
+    if (hasMinor) this.bytes.next();
+    const minor = hasMinor ? this.maybeParseRawInt() : undefined;
+    return PDFHeader.forVersion(major, minor ?? (major === 1 ? 7 : 0));
+  }
+
+  private maybeParseRawInt(): number | undefined {
+    return IsDigit[this.bytes.peek()] ? this.parseRawInt() : undefined;
   }
 
   private parseIndirectObjectHeader(): PDFRef {
@@ -647,10 +657,17 @@ class PDFParser extends PDFObjectParser {
   private maybeParseTrailer(): PDFTrailer | void {
     this.skipWhitespaceAndComments();
     if (!this.matchKeyword(Keywords.startxref)) return;
-    this.trailerClosedByStartXRef = true;
     this.skipWhitespaceAndComments();
 
-    const offset = this.parseRawInt();
+    const offset = this.maybeParseStartXRefOffset();
+    if (offset === undefined) {
+      // Incremental saves still have to link to the latest section, rather
+      // than to the one an earlier `startxref` pointed at.
+      const latest = this.trailerSections[this.trailerSections.length - 1];
+      if (latest) this.context.pdfFileDetails.prevStartXRef = latest.offsets[0];
+      return;
+    }
+    this.trailerClosedByStartXRef = true;
     this.context.pdfFileDetails.prevStartXRef = offset;
 
     this.skipWhitespace();
@@ -660,6 +677,14 @@ class PDFParser extends PDFObjectParser {
     this.skipWhitespaceAndComments();
 
     return PDFTrailer.forLastCrossRefSectionOffset(offset);
+  }
+
+  private maybeParseStartXRefOffset(): number | undefined {
+    const initialOffset = this.bytes.offset();
+    // When the number is missing, the next digits can belong to an object.
+    const isObjectHeader = this.matchIndirectObjectHeader();
+    this.bytes.moveTo(initialOffset);
+    return isObjectHeader ? undefined : this.maybeParseRawInt();
   }
 
   private async parseDocumentSection(): Promise<void> {

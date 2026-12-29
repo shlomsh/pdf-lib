@@ -59,6 +59,59 @@ describe('PDFParser', () => {
     await expect(parser.parseDocument()).rejects.toThrow();
   });
 
+  it.each([
+    ['%PDF-', '1.7'],
+    ['%PDF-1', '1.7'],
+    ['%PDF-1.', '1.7'],
+    ['%PDF-2', '2.0'],
+    ['%PDF-x.y', '1.7'],
+    ['%PDF-1.4', '1.4'],
+  ])('reads the header "%s" as version %s', async (header, version) => {
+    const input = `${header}\n1 0 obj\n(foobar)\nendobj\n`;
+    const parser = PDFParser.forBytesWithOptions(typedArrayFor(input));
+    const context = await parser.parseDocument();
+
+    expect(context.header.getVersionString()).toBe(version);
+    expect(context.lookup(PDFRef.of(1))).toBeInstanceOf(PDFString);
+  });
+
+  describe('when startxref has no number', () => {
+    const base = '%PDF-1.7\n1 0 obj\n<< /Type /Catalog >>\nendobj\n';
+    const xref = 'xref\n0 1\n0000000000 65535 f \n';
+    const parse = (input: string) =>
+      PDFParser.forBytesWithOptions(typedArrayFor(input)).parseDocument();
+
+    it.each(['startxref\n%%EOF\n', 'startxref\n', 'startxref'])(
+      'still reads the trailer (%j)',
+      async (ending) => {
+        const context = await parse(
+          `${base}${xref}trailer\n<< /Size 2 /Root 1 0 R >>\n${ending}`,
+        );
+        expect(context.trailerInfo.Root).toBe(PDFRef.of(1));
+      },
+    );
+
+    it('keeps the first object that follows', async () => {
+      const context = await parse(
+        `${base}${xref}trailer\n<< /Size 2 /Root 1 0 R >>\n` +
+          'startxref\n%%EOF\n2 0 obj\n(foobar)\nendobj\n',
+      );
+      expect(context.lookup(PDFRef.of(2))).toBeInstanceOf(PDFString);
+    });
+
+    it('uses the latest trailer, not the one an earlier startxref points at', async () => {
+      const first =
+        `${base}${xref}trailer\n<< /Size 2 /Root 1 0 R /Info 5 0 R >>\n` +
+        `startxref\n${base.length}\n%%EOF\n`;
+      const context = await parse(
+        `${first}${xref}trailer\n<< /Size 2 /Root 1 0 R /Info 6 0 R ` +
+          `/Prev ${base.length} >>\nstartxref\n%%EOF\n`,
+      );
+      expect(context.trailerInfo.Info).toBe(PDFRef.of(6));
+      expect(context.pdfFileDetails.prevStartXRef).toBe(first.length);
+    });
+  });
+
   it("does not throw an error when the 'endobj' keyword is missing", async () => {
     const input = `
       %PDF-1.7
